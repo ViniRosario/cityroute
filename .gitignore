@@ -1,0 +1,6 @@
+build/
+cityroute
+*.o
+*.exe
+.vscode/
+.idea/
