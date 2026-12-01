@@ -24,7 +24,17 @@ run: $(BIN)
 valgrind: $(BIN)
 	valgrind --leak-check=full --show-leak-kinds=all ./$(BIN)
 
-clean:
-	rm -rf build $(BIN)
+# Testes do Modulo 1 (BST): nao dependem de heap nem historico
+test_bst: tests/test_bst.c src/bst.c src/tipos.c $(wildcard include/*.h)
+	$(CC) $(CFLAGS) -g -o $@ tests/test_bst.c src/bst.c src/tipos.c
 
-.PHONY: all debug run valgrind clean
+test: test_bst
+	./test_bst
+
+test-valgrind: test_bst
+	valgrind --leak-check=full --error-exitcode=1 ./test_bst
+
+clean:
+	rm -rf build $(BIN) test_bst
+
+.PHONY: all debug run valgrind test test-valgrind clean
