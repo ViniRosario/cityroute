@@ -4,19 +4,27 @@
 
 int pedido_tem_precedencia(const Pedido *a, const Pedido *b)
 {
-    (void)a;
-    (void)b;
-    /* TODO (Etapa 2): implementar. */
-    return 0;
+    if (a == NULL || b == NULL) {
+        return 0;
+    }
+    if (a->prioridade != b->prioridade) {
+        return a->prioridade < b->prioridade;
+    }
+    return a->ordem_chegada < b->ordem_chegada; /* empate: FIFO */
 }
 
 Status pedido_validar(int prioridade, float peso, float valor)
 {
-    (void)prioridade;
-    (void)peso;
-    (void)valor;
-    /* TODO (Etapa 2): implementar. */
-    return STATUS_ERRO_PARAMETRO;
+    if (prioridade < 1 || prioridade > 3) {
+        return STATUS_ERRO_PARAMETRO;
+    }
+    if (!(peso > 0)) { /* recusa NaN tambem */
+        return STATUS_ERRO_PARAMETRO;
+    }
+    if (!(valor >= 0)) { /* recusa NaN tambem */
+        return STATUS_ERRO_PARAMETRO;
+    }
+    return STATUS_OK;
 }
 
 Status ponto_validar(int id_ponto, const char *nome_local, double latitude, double longitude)
@@ -40,9 +48,12 @@ Status ponto_validar(int id_ponto, const char *nome_local, double latitude, doub
 
 const char *prioridade_nome(int prioridade)
 {
-    (void)prioridade;
-    /* TODO (Etapa 2): implementar. */
-    return NULL;
+    switch (prioridade) {
+    case PRIORIDADE_EXPRESSA:     return "Expressa";
+    case PRIORIDADE_VIP:          return "VIP";
+    case PRIORIDADE_CONVENCIONAL: return "Convencional";
+    default:                      return "Desconhecida";
+    }
 }
 
 const char *status_mensagem(Status status)
@@ -69,6 +80,10 @@ void ponto_imprimir(const PontoEntrega *ponto)
 
 void pedido_imprimir(const Pedido *pedido)
 {
-    (void)pedido;
-    /* TODO (Etapa 2): implementar. */
+    if (pedido == NULL) {
+        return;
+    }
+    printf("Cod %d | %s | peso %.2f kg | destino %d | valor %.2f\n",
+           pedido->cod_rastreio, prioridade_nome(pedido->prioridade),
+           (double)pedido->peso, pedido->id_destino, (double)pedido->valor);
 }
