@@ -154,6 +154,23 @@ static void acao_buscar_historico(const Sistema *sis)
     else pedido_imprimir(p);
 }
 
+static void acao_relatorio(const Sistema *sis)
+{
+    int crit, alg;
+    MetricasOrdenacao m;
+    Status st;
+
+    if (!ler_int("Ordenar por (1=codigo de rastreio, 2=valor): ", &crit)
+        || !ler_int("Algoritmo (1=Insertion Sort, 2=Merge Sort): ", &alg)) {
+        puts("Entrada invalida.");
+        return;
+    }
+    st = relatorio_gerar_ordenado(sis->historico, (CriterioOrdenacao)crit,
+                                  (AlgoritmoOrdenacao)alg, &m);
+    if (st == STATUS_ERRO_VAZIO) puts("Historico vazio: nenhum pedido despachado ainda.");
+    else if (st != STATUS_OK) puts(status_mensagem(st));
+}
+
 static void menu(void)
 {
     puts("\n=== CityRoute C ===");
@@ -203,8 +220,9 @@ int main(void)
         case 8:  sistema_exibir_pendentes(sis); break;
         case 9:  sistema_exibir_historico(sis); break;
         case 10: acao_buscar_historico(sis);   break;
-        /* TODO (Etapa 2): ligar relatorio_* (RF-11/12) e a carga (RF-13). */
-        case 11: case 12: case 13:
+        case 11: acao_relatorio(sis);          break;
+        /* TODO (Etapa 2): ligar relatorio_comparar_algoritmos (RF-12) e a carga (RF-13). */
+        case 12: case 13:
             puts("Ainda nao implementado.");
             break;
         default:

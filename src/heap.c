@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include <stdlib.h>
 #include "heap.h"
 
 HeapPedidos *heap_criar(size_t capacidade_inicial)

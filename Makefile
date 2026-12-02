@@ -28,13 +28,19 @@ valgrind: $(BIN)
 test_bst: tests/test_bst.c src/bst.c src/tipos.c $(wildcard include/*.h)
 	$(CC) $(CFLAGS) -g -o $@ tests/test_bst.c src/bst.c src/tipos.c
 
-test: test_bst
-	./test_bst
+# Testes do Modulo 3 (Historico, Insertion Sort e Relatorio Ordenado)
+test_hist_ord: tests/test_historico_ordenacao.c src/historico.c src/ordenacao.c src/relatorio.c src/tipos.c $(wildcard include/*.h)
+	$(CC) $(CFLAGS) -g -o $@ tests/test_historico_ordenacao.c src/historico.c src/ordenacao.c src/relatorio.c src/tipos.c
 
-test-valgrind: test_bst
+test: test_bst test_hist_ord
+	./test_bst
+	./test_hist_ord
+
+test-valgrind: test_bst test_hist_ord
 	valgrind --leak-check=full --error-exitcode=1 ./test_bst
+	valgrind --leak-check=full --error-exitcode=1 ./test_hist_ord
 
 clean:
-	rm -rf build $(BIN) test_bst
+	rm -rf build $(BIN) test_bst test_hist_ord
 
 .PHONY: all debug run valgrind test test-valgrind clean
