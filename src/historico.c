@@ -14,7 +14,8 @@
 Historico *historico_criar(void)
 {
     Historico *hist = malloc(sizeof *hist);
-    if (hist == NULL) return NULL;
+    if (hist == NULL)
+        return NULL;
 
     hist->itens = malloc(CAPACIDADE_INICIAL_HISTORICO * sizeof *hist->itens);
     if (hist->itens == NULL) {
@@ -28,7 +29,8 @@ Historico *historico_criar(void)
 
 void historico_destruir(Historico *hist)
 {
-    if (hist == NULL) return;
+    if (hist == NULL)
+        return;
     free(hist->itens);
     free(hist);
 }
@@ -40,7 +42,8 @@ size_t historico_tamanho(const Historico *hist)
 
 Status historico_registrar(Historico *hist, const Pedido *pedido)
 {
-    if (hist == NULL || pedido == NULL) return STATUS_ERRO_PARAMETRO;
+    if (hist == NULL || pedido == NULL)
+        return STATUS_ERRO_PARAMETRO;
 
     if (hist->tamanho == hist->capacidade) {
         size_t nova = hist->capacidade * 2;
@@ -50,7 +53,8 @@ Status historico_registrar(Historico *hist, const Pedido *pedido)
         if (nova <= hist->capacidade || nova > SIZE_MAX / sizeof *novo)
             return STATUS_ERRO_MEMORIA;
         novo = realloc(hist->itens, nova * sizeof *novo);
-        if (novo == NULL) return STATUS_ERRO_MEMORIA;   /* vetor antigo segue valido */
+        if (novo == NULL)
+            return STATUS_ERRO_MEMORIA;   /* vetor antigo segue valido */
         hist->itens = novo;
         hist->capacidade = nova;
     }
@@ -63,7 +67,8 @@ void historico_listar(const Historico *hist)
 {
     size_t i;
 
-    if (hist == NULL) return;
+    if (hist == NULL)
+        return;
     if (hist->tamanho == 0) {
         puts("Historico vazio.");
         return;
@@ -78,29 +83,32 @@ const Pedido *historico_buscar(const Historico *hist, int cod_rastreio)
 {
     size_t i;
 
-    if (hist == NULL) return NULL;
+    if (hist == NULL)
+        return NULL;
     for (i = 0; i < hist->tamanho; i++) {
-        if (hist->itens[i].cod_rastreio == cod_rastreio) return &hist->itens[i];
+        if (hist->itens[i].cod_rastreio == cod_rastreio)
+            return &hist->itens[i];
     }
     return NULL;
 }
 
 /*
  * Devolve uma copia independente (o chamador libera com free). Para historico
- * vazio devolve um bloco valido com *qtd_saida = 0; assim NULL significa
- * sempre erro (parametro invalido ou falta de memoria).
+ * vazio devolve NULL e informa zero elementos.
  */
 Pedido *historico_copiar(const Historico *hist, size_t *qtd_saida)
 {
     Pedido *copia;
 
-    if (qtd_saida != NULL) *qtd_saida = 0;
-    if (hist == NULL || qtd_saida == NULL) return NULL;
+    if (qtd_saida != NULL)
+        *qtd_saida = 0;
+    if (hist == NULL || qtd_saida == NULL || hist->tamanho == 0)
+        return NULL;
 
-    copia = malloc((hist->tamanho > 0 ? hist->tamanho : 1) * sizeof *copia);
-    if (copia == NULL) return NULL;
-    if (hist->tamanho > 0)
-        memcpy(copia, hist->itens, hist->tamanho * sizeof *copia);
+    copia = malloc(hist->tamanho * sizeof *copia);
+    if (copia == NULL)
+        return NULL;
+    memcpy(copia, hist->itens, hist->tamanho * sizeof *copia);
     *qtd_saida = hist->tamanho;
     return copia;
 }

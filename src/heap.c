@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include "heap.h"
 
 HeapPedidos *heap_criar(size_t capacidade_inicial)
@@ -9,6 +10,8 @@ HeapPedidos *heap_criar(size_t capacidade_inicial)
     if (capacidade_inicial == 0) {
         capacidade_inicial = 1;
     }
+    if (capacidade_inicial > SIZE_MAX / sizeof(Pedido))
+        return NULL;
     heap = malloc(sizeof(HeapPedidos));
     if (heap == NULL) {
         return NULL;
@@ -48,6 +51,8 @@ Status heap_inserir(HeapPedidos *heap, const Pedido *pedido)
         return STATUS_ERRO_PARAMETRO;
     }
     if (heap->tamanho == heap->capacidade) {
+        if (heap->capacidade > SIZE_MAX / sizeof(Pedido) / 2)
+            return STATUS_ERRO_MEMORIA;
         size_t nova_cap = heap->capacidade * 2;
         Pedido *tmp = realloc(heap->dados, nova_cap * sizeof(Pedido));
         if (tmp == NULL) {

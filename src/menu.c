@@ -1,5 +1,6 @@
 #include <errno.h>
 #include <limits.h>
+#include <float.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,7 +17,8 @@ static int ler_linha(const char *rotulo, char *buf, size_t tam)
 
     printf("%s", rotulo);
     fflush(stdout);
-    if (fgets(buf, (int)tam, stdin) == NULL) return 0;
+    if (fgets(buf, (int)tam, stdin) == NULL)
+        return 0;
 
     n = strlen(buf);
     if (n > 0 && buf[n - 1] == '\n') {
@@ -25,7 +27,8 @@ static int ler_linha(const char *rotulo, char *buf, size_t tam)
     }
     /* Se o texto ocupou todo o espaco, confira onde a linha termina. */
     int c = getchar();
-    if (c == '\n' || (c == EOF && !ferror(stdin))) return 1;
+    if (c == '\n' || (c == EOF && !ferror(stdin)))
+        return 1;
 
     while (c != '\n' && c != EOF) c = getchar();
     return 0;
@@ -36,11 +39,13 @@ static int ler_int(const char *rotulo, int *saida)
     char buf[64], *fim;
     long v;
 
-    if (!ler_linha(rotulo, buf, sizeof buf)) return 0;
+    if (!ler_linha(rotulo, buf, sizeof buf))
+        return 0;
     errno = 0;
     v = strtol(buf, &fim, 10);
     if (fim == buf || *fim != '\0' || errno == ERANGE
-        || v < INT_MIN || v > INT_MAX) return 0;
+        || v < INT_MIN || v > INT_MAX)
+        return 0;
     *saida = (int)v;
     return 1;
 }
@@ -50,10 +55,12 @@ static int ler_double(const char *rotulo, double *saida)
     char buf[64], *fim;
     double v;
 
-    if (!ler_linha(rotulo, buf, sizeof buf)) return 0;
+    if (!ler_linha(rotulo, buf, sizeof buf))
+        return 0;
     errno = 0;
     v = strtod(buf, &fim);
-    if (fim == buf || *fim != '\0' || errno == ERANGE) return 0;
+    if (fim == buf || *fim != '\0' || errno == ERANGE)
+        return 0;
     *saida = v;
     return 1;
 }
@@ -61,7 +68,8 @@ static int ler_double(const char *rotulo, double *saida)
 static int ler_float(const char *rotulo, float *saida)
 {
     double v;
-    if (!ler_double(rotulo, &v)) return 0;
+    if (!ler_double(rotulo, &v) || !(v >= -FLT_MAX && v <= FLT_MAX))
+        return 0;
     *saida = (float)v;
     return 1;
 }
@@ -89,22 +97,33 @@ static void acao_buscar_ponto(const Sistema *sis)
     int id;
     const PontoEntrega *p;
 
-    if (!ler_int("Codigo do ponto: ", &id)) { puts("Entrada invalida."); return; }
+    if (!ler_int("Codigo do ponto: ", &id)) {
+        puts("Entrada invalida.");
+        return;
+    }
     p = sistema_buscar_ponto(sis, id);
-    if (p == NULL) puts(status_mensagem(STATUS_ERRO_NAO_ENCONTRADO));
-    else ponto_imprimir(p);
+    if (p == NULL)
+        puts(status_mensagem(STATUS_ERRO_NAO_ENCONTRADO));
+    else
+        ponto_imprimir(p);
 }
 
 static void acao_listar_pontos(const Sistema *sis)
 {
-    if (sis->pontos == NULL) { puts("Nenhum ponto cadastrado."); return; }
+    if (sis->pontos == NULL) {
+        puts("Nenhum ponto cadastrado.");
+        return;
+    }
     sistema_listar_pontos(sis);
 }
 
 static void acao_remover_ponto(Sistema *sis)
 {
     int id;
-    if (!ler_int("Codigo do ponto a excluir: ", &id)) { puts("Entrada invalida."); return; }
+    if (!ler_int("Codigo do ponto a excluir: ", &id)) {
+        puts("Entrada invalida.");
+        return;
+    }
     puts(status_mensagem(sistema_remover_ponto(sis, id)));
 }
 
@@ -122,24 +141,32 @@ static void acao_inserir_pedido(Sistema *sis)
         return;
     }
     st = sistema_inserir_pedido(sis, prio, peso, destino, valor, &cod);
-    if (st == STATUS_OK) printf("Pedido inserido com codigo de rastreio %d.\n", cod);
-    else puts(status_mensagem(st));
+    if (st == STATUS_OK)
+        printf("Pedido inserido com codigo de rastreio %d.\n", cod);
+    else
+        puts(status_mensagem(st));
 }
 
 static void acao_consultar_proximo(const Sistema *sis)
 {
     Pedido p;
     Status st = sistema_consultar_proximo(sis, &p);
-    if (st == STATUS_OK) pedido_imprimir(&p);
-    else puts(status_mensagem(st));
+    if (st == STATUS_OK)
+        pedido_imprimir(&p);
+    else
+        puts(status_mensagem(st));
 }
 
 static void acao_despachar(Sistema *sis)
 {
     Pedido p;
     Status st = sistema_processar_despacho(sis, &p);
-    if (st == STATUS_OK) { puts("Pedido despachado:"); pedido_imprimir(&p); }
-    else puts(status_mensagem(st));
+    if (st == STATUS_OK) {
+        puts("Pedido despachado:");
+        pedido_imprimir(&p);
+    }
+    else
+        puts(status_mensagem(st));
 }
 
 static void acao_buscar_historico(const Sistema *sis)
@@ -147,10 +174,15 @@ static void acao_buscar_historico(const Sistema *sis)
     int cod;
     const Pedido *p;
 
-    if (!ler_int("Codigo de rastreio: ", &cod)) { puts("Entrada invalida."); return; }
+    if (!ler_int("Codigo de rastreio: ", &cod)) {
+        puts("Entrada invalida.");
+        return;
+    }
     p = sistema_buscar_historico(sis, cod);
-    if (p == NULL) puts(status_mensagem(STATUS_ERRO_NAO_ENCONTRADO));
-    else pedido_imprimir(p);
+    if (p == NULL)
+        puts(status_mensagem(STATUS_ERRO_NAO_ENCONTRADO));
+    else
+        pedido_imprimir(p);
 }
 
 static void acao_relatorio(const Sistema *sis)
@@ -166,8 +198,10 @@ static void acao_relatorio(const Sistema *sis)
     }
     st = relatorio_gerar_ordenado(sis->historico, (CriterioOrdenacao)crit,
                                   (AlgoritmoOrdenacao)alg, &m);
-    if (st == STATUS_ERRO_VAZIO) puts("Historico vazio: nenhum pedido despachado ainda.");
-    else if (st != STATUS_OK) puts(status_mensagem(st));
+    if (st == STATUS_ERRO_VAZIO)
+        puts("Historico vazio: nenhum pedido despachado ainda.");
+    else if (st != STATUS_OK)
+        puts(status_mensagem(st));
 }
 
 static void acao_comparar(void)
@@ -179,7 +213,8 @@ static void acao_comparar(void)
         return;
     }
     Status st = relatorio_comparar_algoritmos((CriterioOrdenacao)criterio, (unsigned)semente);
-    if (st != STATUS_OK) puts(status_mensagem(st));
+    if (st != STATUS_OK)
+        puts(status_mensagem(st));
 }
 
 static void acao_carga(Sistema *sis)
@@ -196,8 +231,10 @@ static void acao_carga(Sistema *sis)
         return;
     }
     Status st = sistema_carga_inicial(sis, (size_t)pontos, (size_t)pedidos, (unsigned)semente);
-    if (st == STATUS_OK) printf("Carga concluida: %d pontos e %d pedidos pendentes.\n", pontos, pedidos);
-    else puts(status_mensagem(st));
+    if (st == STATUS_OK)
+        printf("Carga concluida: %d pontos e %d pedidos pendentes.\n", pontos, pedidos);
+    else
+        puts(status_mensagem(st));
 }
 
 static void exibir_menu(void)
@@ -226,7 +263,8 @@ void menu_executar(Sistema *sis)
     do {
         exibir_menu();
         if (!ler_int("Opcao: ", &op)) {
-            if (feof(stdin)) break;         /* Ctrl+D / fim da entrada: sai */
+            if (feof(stdin))
+                break;         /* Ctrl+D / fim da entrada: sai */
             puts("Entrada invalida.");
             op = -1;
             continue;

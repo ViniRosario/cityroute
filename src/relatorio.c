@@ -17,16 +17,20 @@ Status relatorio_gerar_ordenado(const Historico *hist, CriterioOrdenacao criteri
     size_t n, i;
     Status st;
 
-    if (metricas == NULL) metricas = &local;
-    if (hist == NULL) return STATUS_ERRO_PARAMETRO;
+    if (metricas == NULL)
+        metricas = &local;
+    if (hist == NULL)
+        return STATUS_ERRO_PARAMETRO;
     if (criterio != ORD_POR_COD_RASTREIO && criterio != ORD_POR_VALOR)
         return STATUS_ERRO_PARAMETRO;
     if (algoritmo != ALG_INSERTION_SORT && algoritmo != ALG_MERGE_SORT)
         return STATUS_ERRO_PARAMETRO;
-    if (historico_tamanho(hist) == 0) return STATUS_ERRO_VAZIO;
+    if (historico_tamanho(hist) == 0)
+        return STATUS_ERRO_VAZIO;
 
     copia = historico_copiar(hist, &n);
-    if (copia == NULL) return STATUS_ERRO_MEMORIA;
+    if (copia == NULL)
+        return STATUS_ERRO_MEMORIA;
 
     if (algoritmo == ALG_INSERTION_SORT)
         st = insertion_sort(copia, n, criterio, metricas);
@@ -50,9 +54,11 @@ Status relatorio_gerar_ordenado(const Historico *hist, CriterioOrdenacao criteri
 
 Pedido *relatorio_gerar_pedidos_aleatorios(size_t n, unsigned int semente)
 {
-    if (n == 0 || n > INT_MAX || n > SIZE_MAX / sizeof(Pedido)) return NULL;
+    if (n == 0 || n > INT_MAX || n > SIZE_MAX / sizeof(Pedido))
+        return NULL;
     Pedido *base = malloc(n * sizeof *base);
-    if (base == NULL) return NULL;
+    if (base == NULL)
+        return NULL;
 
     srand(semente);
     for (size_t i = 0; i < n; i++) {
@@ -83,16 +89,22 @@ Status relatorio_comparar_algoritmos(CriterioOrdenacao criterio, unsigned int se
     for (size_t i = 0; i < sizeof volumes / sizeof volumes[0]; i++) {
         size_t n = volumes[i];
         Pedido *a = relatorio_gerar_pedidos_aleatorios(n, semente);
-        if (a == NULL) return STATUS_ERRO_MEMORIA;
+        if (a == NULL)
+            return STATUS_ERRO_MEMORIA;
         Pedido *b = malloc(n * sizeof *b);
-        if (b == NULL) { free(a); return STATUS_ERRO_MEMORIA; }
+        if (b == NULL) {
+            free(a);
+            return STATUS_ERRO_MEMORIA;
+        }
         memcpy(b, a, n * sizeof *b);
         MetricasOrdenacao ins, merge;
         Status st = insertion_sort(a, n, criterio, &ins);
-        if (st == STATUS_OK) st = merge_sort(b, n, criterio, &merge);
+        if (st == STATUS_OK)
+            st = merge_sort(b, n, criterio, &merge);
         free(a);
         free(b);
-        if (st != STATUS_OK) return st;
+        if (st != STATUS_OK)
+            return st;
         printf("%-7lu %-13s %10.3f %13lu %17lu\n", (unsigned long)n,
                "Insertion", ins.tempo_ms, ins.comparacoes, ins.trocas);
         printf("%-7lu %-13s %10.3f %13lu %17lu\n", (unsigned long)n,
