@@ -4,7 +4,8 @@
 /* Escreve o status so se o chamador passou um ponteiro (pode ser NULL). */
 static void definir_status(Status *status, Status valor)
 {
-    if (status != NULL) *status = valor;
+    if (status != NULL)
+        *status = valor;
 }
 
 /*
@@ -55,7 +56,8 @@ NoBST *bst_buscar(NoBST *raiz, int id_ponto)
 
 void bst_listar_inorder(const NoBST *raiz)
 {
-    if (raiz == NULL) return;
+    if (raiz == NULL)
+        return;
     bst_listar_inorder(raiz->esq);  /* menores primeiro */
     ponto_imprimir(&raiz->ponto);
     bst_listar_inorder(raiz->dir);  /* depois os maiores */
@@ -63,7 +65,8 @@ void bst_listar_inorder(const NoBST *raiz)
 
 NoBST *bst_minimo(NoBST *raiz)
 {
-    if (raiz == NULL || raiz->esq == NULL) return raiz;
+    if (raiz == NULL || raiz->esq == NULL)
+        return raiz;
     return bst_minimo(raiz->esq);
 }
 
@@ -109,14 +112,16 @@ NoBST *bst_remover(NoBST *raiz, int id_ponto, Status *status)
 
 size_t bst_contar(const NoBST *raiz)
 {
-    if (raiz == NULL) return 0;
+    if (raiz == NULL)
+        return 0;
     return 1 + bst_contar(raiz->esq) + bst_contar(raiz->dir);
 }
 
 int bst_altura(const NoBST *raiz)
 {
     int he, hd;
-    if (raiz == NULL) return 0;
+    if (raiz == NULL)
+        return 0;
     he = bst_altura(raiz->esq);
     hd = bst_altura(raiz->dir);
     return 1 + (he > hd ? he : hd);
@@ -124,7 +129,8 @@ int bst_altura(const NoBST *raiz)
 
 void bst_liberar(NoBST *raiz)
 {
-    if (raiz == NULL) return;
+    if (raiz == NULL)
+        return;
     bst_liberar(raiz->esq);         /* filhos antes: depois do free(raiz) */
     bst_liberar(raiz->dir);         /* nao poderiamos mais ler esq/dir   */
     free(raiz);

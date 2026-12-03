@@ -9,8 +9,13 @@
 #include "relatorio.h"
 
 static int falhas = 0, total = 0;
-#define CHECK(cond) do { total++; if (!(cond)) { falhas++; \
-    printf("FALHA %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while (0)
+#define CHECK(cond) do { \
+    total++; \
+    if (!(cond)) { \
+        falhas++; \
+        printf("FALHA %s:%d: %s\n", __FILE__, __LINE__, #cond); \
+    } \
+} while (0)
 
 static Pedido novo_pedido(int cod, float valor)
 {
@@ -33,8 +38,8 @@ static void teste_historico_vazio_e_parametros(void)
     CHECK(h != NULL);
     CHECK(historico_tamanho(h) == 0);
     CHECK(historico_buscar(h, 1) == NULL);
-    copia = historico_copiar(h, &n);           /* vazio: bloco valido, qtd 0 */
-    CHECK(copia != NULL && n == 0);
+    copia = historico_copiar(h, &n);           /* vazio: NULL, qtd 0 */
+    CHECK(copia == NULL && n == 0);
     free(copia);
     CHECK(relatorio_gerar_ordenado(h, ORD_POR_VALOR, ALG_INSERTION_SORT, NULL) == STATUS_ERRO_VAZIO);
 
@@ -66,7 +71,8 @@ static void teste_historico_crescimento_e_busca(void)
     copia = historico_copiar(h, &n);
     CHECK(copia != NULL && n == N);
     for (i = 0; copia != NULL && i < n; i++)
-        if (copia[i].cod_rastreio != (int)(i + 1) * 3) ok_ordem = 0;
+        if (copia[i].cod_rastreio != (int)(i + 1) * 3)
+            ok_ordem = 0;
     CHECK(ok_ordem);                            /* ordem de despacho preservada */
 
     copia[0].cod_rastreio = -1;                 /* copia e independente */
@@ -174,7 +180,8 @@ static void teste_relatorio(void)
     depois = historico_copiar(h, &n);            /* o original nao foi alterado */
     CHECK(depois != NULL && n == 5);
     for (i = 0; depois != NULL && i < 5; i++)
-        if (depois[i].cod_rastreio != antes[i].cod_rastreio || depois[i].valor != antes[i].valor) intacto = 0;
+        if (depois[i].cod_rastreio != antes[i].cod_rastreio || depois[i].valor != antes[i].valor)
+            intacto = 0;
     CHECK(intacto);
     free(depois);
 

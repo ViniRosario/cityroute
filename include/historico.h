@@ -49,7 +49,7 @@ const Pedido *historico_buscar(const Historico *hist, int cod_rastreio);
 /*
  * Funcao : historico_copiar
  * Complexidade Temporal : O(k) em todos os casos
- * Aloca e retorna uma copia independente dos k pedidos do historico.
+ * Aloca uma copia independente. Historico vazio: retorna NULL e quantidade zero.
  */
 Pedido *historico_copiar(const Historico *hist, size_t *qtd_saida);
 #endif

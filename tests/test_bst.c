@@ -11,8 +11,13 @@
 
 static int falhas = 0, total = 0;
 
-#define CHECA(cond) do { total++; if (!(cond)) { falhas++; \
-    printf("FALHOU linha %d: %s\n", __LINE__, #cond); } } while (0)
+#define CHECA(cond) do { \
+    total++; \
+    if (!(cond)) { \
+        falhas++; \
+        printf("FALHOU linha %d: %s\n", __LINE__, #cond); \
+    } \
+} while (0)
 
 static PontoEntrega ponto(int id)
 {
@@ -33,7 +38,8 @@ static NoBST *inserir(NoBST *raiz, int id, Status *st)
 /* Guarda os ids na ordem do percurso in-order, para conferir a ordenacao. */
 static void coletar(const NoBST *r, int *v, int *n)
 {
-    if (r == NULL) return;
+    if (r == NULL)
+        return;
     coletar(r->esq, v, n);
     v[(*n)++] = r->ponto.id_ponto;
     coletar(r->dir, v, n);

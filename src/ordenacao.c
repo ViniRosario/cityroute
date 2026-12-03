@@ -16,14 +16,19 @@ static int criterio_valido(CriterioOrdenacao criterio)
  */
 int pedido_comparar(const Pedido *a, const Pedido *b, CriterioOrdenacao criterio)
 {
-    if (a == NULL || b == NULL) return 0;
+    if (a == NULL || b == NULL)
+        return 0;
 
     if (criterio == ORD_POR_VALOR) {
-        if (a->valor < b->valor) return -1;
-        if (a->valor > b->valor) return 1;
+        if (a->valor < b->valor)
+            return -1;
+        if (a->valor > b->valor)
+            return 1;
     }
-    if (a->cod_rastreio < b->cod_rastreio) return -1;
-    if (a->cod_rastreio > b->cod_rastreio) return 1;
+    if (a->cod_rastreio < b->cod_rastreio)
+        return -1;
+    if (a->cod_rastreio > b->cod_rastreio)
+        return 1;
     return 0;
 }
 
@@ -37,13 +42,16 @@ Status insertion_sort(Pedido *v, size_t n, CriterioOrdenacao criterio, MetricasO
     size_t i, j;
     clock_t inicio;
 
-    if (metricas == NULL) metricas = &local;
+    if (metricas == NULL)
+        metricas = &local;
     metricas->comparacoes = 0;
     metricas->trocas = 0;
     metricas->tempo_ms = 0.0;
 
-    if (!criterio_valido(criterio)) return STATUS_ERRO_PARAMETRO;
-    if (v == NULL && n > 0) return STATUS_ERRO_PARAMETRO;
+    if (!criterio_valido(criterio))
+        return STATUS_ERRO_PARAMETRO;
+    if (v == NULL && n > 0)
+        return STATUS_ERRO_PARAMETRO;
 
     inicio = clock();
     for (i = 1; i < n; i++) {
@@ -52,7 +60,8 @@ Status insertion_sort(Pedido *v, size_t n, CriterioOrdenacao criterio, MetricasO
         j = i;
         while (j > 0) {
             metricas->comparacoes++;
-            if (pedido_comparar(&v[j - 1], &chave, criterio) <= 0) break;
+            if (pedido_comparar(&v[j - 1], &chave, criterio) <= 0)
+                break;
             v[j] = v[j - 1];                 /* desloca para a direita */
             metricas->trocas++;
             j--;
@@ -68,7 +77,8 @@ Status insertion_sort(Pedido *v, size_t n, CriterioOrdenacao criterio, MetricasO
 static void ordenar_metades(Pedido *v, Pedido *aux, size_t inicio, size_t fim,
                             CriterioOrdenacao criterio, MetricasOrdenacao *m)
 {
-    if (fim - inicio < 2) return;
+    if (fim - inicio < 2)
+        return;
     size_t meio = inicio + (fim - inicio) / 2;
     ordenar_metades(v, aux, inicio, meio, criterio, m);
     ordenar_metades(v, aux, meio, fim, criterio, m);
@@ -91,16 +101,20 @@ static void ordenar_metades(Pedido *v, Pedido *aux, size_t inicio, size_t fim,
 Status merge_sort(Pedido *v, size_t n, CriterioOrdenacao criterio, MetricasOrdenacao *metricas)
 {
     MetricasOrdenacao local = {0};
-    if (metricas == NULL) metricas = &local;
+    if (metricas == NULL)
+        metricas = &local;
     *metricas = (MetricasOrdenacao){0};
     if (!criterio_valido(criterio) || (n > 0 && v == NULL))
         return STATUS_ERRO_PARAMETRO;
-    if (n < 2) return STATUS_OK;
-    if (n > SIZE_MAX / sizeof *v) return STATUS_ERRO_MEMORIA;
+    if (n < 2)
+        return STATUS_OK;
+    if (n > SIZE_MAX / sizeof *v)
+        return STATUS_ERRO_MEMORIA;
 
     clock_t inicio = clock();
     Pedido *aux = malloc(n * sizeof *aux);
-    if (aux == NULL) return STATUS_ERRO_MEMORIA;
+    if (aux == NULL)
+        return STATUS_ERRO_MEMORIA;
     ordenar_metades(v, aux, 0, n, criterio, metricas);
     free(aux);
     metricas->tempo_ms = (double)(clock() - inicio) * 1000.0 / CLOCKS_PER_SEC;
@@ -112,9 +126,11 @@ int vetor_ordenado(const Pedido *v, size_t n, CriterioOrdenacao criterio)
 {
     size_t i;
 
-    if (v == NULL) return n == 0;
+    if (v == NULL)
+        return n == 0;
     for (i = 1; i < n; i++) {
-        if (pedido_comparar(&v[i - 1], &v[i], criterio) > 0) return 0;
+        if (pedido_comparar(&v[i - 1], &v[i], criterio) > 0)
+            return 0;
     }
     return 1;
 }
