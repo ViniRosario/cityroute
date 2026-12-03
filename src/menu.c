@@ -237,6 +237,22 @@ static void acao_carga(Sistema *sis)
         puts(status_mensagem(st));
 }
 
+static int aguardar_enter(void)
+{
+    int tecla;
+
+    if (feof(stdin) || ferror(stdin))
+        return 0;
+
+    printf("\nPressione Enter para voltar ao menu...");
+    fflush(stdout);
+    do {
+        tecla = getchar();
+    } while (tecla != '\n' && tecla != EOF);
+
+    return tecla == '\n';
+}
+
 static void exibir_menu(void)
 {
     puts("\n------------- CityRoute C -------------\n");
@@ -314,5 +330,5 @@ void menu_executar(Sistema *sis)
         default:
             puts("Opcao inexistente.");
         }
-    } while (op != 0);
+    } while (op != 0 && aguardar_enter());
 }
