@@ -49,24 +49,36 @@ Status ponto_validar(int id_ponto, const char *nome_local, double latitude, doub
 const char *prioridade_nome(int prioridade)
 {
     switch (prioridade) {
-    case PRIORIDADE_EXPRESSA:     return "Expressa";
-    case PRIORIDADE_VIP:          return "VIP";
-    case PRIORIDADE_CONVENCIONAL: return "Convencional";
-    default:                      return "Desconhecida";
+    case PRIORIDADE_EXPRESSA:
+        return "Expressa";
+    case PRIORIDADE_VIP:
+        return "VIP";
+    case PRIORIDADE_CONVENCIONAL:
+        return "Convencional";
+    default:
+        return "Desconhecida";
     }
 }
 
 const char *status_mensagem(Status status)
 {
     switch (status) {
-    case STATUS_OK:                       return "Operacao realizada com sucesso.";
-    case STATUS_ERRO_PARAMETRO:           return "Dados invalidos.";
-    case STATUS_ERRO_MEMORIA:             return "Memoria insuficiente.";
-    case STATUS_ERRO_DUPLICADO:           return "Codigo ja cadastrado.";
-    case STATUS_ERRO_NAO_ENCONTRADO:      return "Registro nao encontrado.";
-    case STATUS_ERRO_DESTINO_INEXISTENTE: return "Ponto de destino nao cadastrado.";
-    case STATUS_ERRO_PEDIDOS_PENDENTES:   return "Ha pedidos pendentes para este ponto.";
-    case STATUS_ERRO_VAZIO:               return "Nao ha pedidos na fila.";
+    case STATUS_OK:
+        return "Operacao realizada com sucesso.";
+    case STATUS_ERRO_PARAMETRO:
+        return "Dados invalidos.";
+    case STATUS_ERRO_MEMORIA:
+        return "Memoria insuficiente.";
+    case STATUS_ERRO_DUPLICADO:
+        return "Codigo ja cadastrado.";
+    case STATUS_ERRO_NAO_ENCONTRADO:
+        return "Registro nao encontrado.";
+    case STATUS_ERRO_DESTINO_INEXISTENTE:
+        return "Ponto de destino nao cadastrado.";
+    case STATUS_ERRO_PEDIDOS_PENDENTES:
+        return "Ha pedidos pendentes para este ponto.";
+    case STATUS_ERRO_VAZIO:
+        return "Nao ha pedidos na fila.";
     }
     return "Status desconhecido.";
 }

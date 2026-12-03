@@ -123,11 +123,11 @@ static void teste_insertion_sort_bordas_e_metricas(void)
 
     for (i = 0; i < N; i++) v[i] = novo_pedido((int)i + 1, 0.0f);      /* melhor caso */
     CHECK(insertion_sort(v, N, ORD_POR_COD_RASTREIO, &m) == STATUS_OK);
-    CHECK(m.comparacoes == N - 1 && m.trocas == 0);                    /* O(n) */
+    CHECK(m.comparacoes == N - 1 && m.trocas == N - 1); /* escrita final de cada chave */
 
     for (i = 0; i < N; i++) v[i] = novo_pedido(N - (int)i, 0.0f);      /* pior caso */
     CHECK(insertion_sort(v, N, ORD_POR_COD_RASTREIO, &m) == STATUS_OK);
-    CHECK(m.trocas == N * (N - 1) / 2);                                /* n(n-1)/2 */
+    CHECK(m.trocas == N * (N - 1) / 2 + N - 1); /* deslocamentos e escritas finais */
     CHECK(m.comparacoes == N * (N - 1) / 2);
     CHECK(vetor_ordenado(v, N, ORD_POR_COD_RASTREIO));
 }

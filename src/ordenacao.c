@@ -1,10 +1,8 @@
 #include <time.h>
+#include <stdint.h>
+#include <stdlib.h>
 #include "ordenacao.h"
 
-/* ------------------------------------------------------------------ */
-/* Integrante 3: pedido_comparar, insertion_sort, vetor_ordenado       */
-/* Integrante 4: merge_sort (mantido como stub abaixo)                 */
-/* ------------------------------------------------------------------ */
 
 static int criterio_valido(CriterioOrdenacao criterio)
 {
@@ -31,7 +29,7 @@ int pedido_comparar(const Pedido *a, const Pedido *b, CriterioOrdenacao criterio
 
 /*
  * Ordena v[0..n-1] in place, em ordem crescente. Estavel.
- * metricas->trocas conta os deslocamentos de elementos (ver ordenacao.h).
+ * metricas->trocas conta todas as escritas de pedidos em vetores.
  */
 Status insertion_sort(Pedido *v, size_t n, CriterioOrdenacao criterio, MetricasOrdenacao *metricas)
 {
@@ -60,19 +58,53 @@ Status insertion_sort(Pedido *v, size_t n, CriterioOrdenacao criterio, MetricasO
             j--;
         }
         v[j] = chave;
+        metricas->trocas++;
     }
     metricas->tempo_ms = (double)(clock() - inicio) * 1000.0 / (double)CLOCKS_PER_SEC;
     return STATUS_OK;
 }
 
+/* Intervalo [inicio, fim): cada metade ja esta ordenada ao intercalar. */
+static void ordenar_metades(Pedido *v, Pedido *aux, size_t inicio, size_t fim,
+                            CriterioOrdenacao criterio, MetricasOrdenacao *m)
+{
+    if (fim - inicio < 2) return;
+    size_t meio = inicio + (fim - inicio) / 2;
+    ordenar_metades(v, aux, inicio, meio, criterio, m);
+    ordenar_metades(v, aux, meio, fim, criterio, m);
+
+    size_t esq = inicio, dir = meio, k = inicio;
+    while (esq < meio && dir < fim) {
+        m->comparacoes++;
+        if (pedido_comparar(&v[esq], &v[dir], criterio) <= 0)
+            aux[k++] = v[esq++];
+        else
+            aux[k++] = v[dir++];
+    }
+    while (esq < meio) aux[k++] = v[esq++];
+    while (dir < fim) aux[k++] = v[dir++];
+    for (k = inicio; k < fim; k++) v[k] = aux[k];
+    /* Cada pedido foi escrito uma vez em aux e outra em v. */
+    m->trocas += 2UL * (fim - inicio);
+}
+
 Status merge_sort(Pedido *v, size_t n, CriterioOrdenacao criterio, MetricasOrdenacao *metricas)
 {
-    (void)v;
-    (void)n;
-    (void)criterio;
-    (void)metricas;
-    /* TODO (Etapa 2): implementar. */
-    return STATUS_ERRO_PARAMETRO;
+    MetricasOrdenacao local = {0};
+    if (metricas == NULL) metricas = &local;
+    *metricas = (MetricasOrdenacao){0};
+    if (!criterio_valido(criterio) || (n > 0 && v == NULL))
+        return STATUS_ERRO_PARAMETRO;
+    if (n < 2) return STATUS_OK;
+    if (n > SIZE_MAX / sizeof *v) return STATUS_ERRO_MEMORIA;
+
+    clock_t inicio = clock();
+    Pedido *aux = malloc(n * sizeof *aux);
+    if (aux == NULL) return STATUS_ERRO_MEMORIA;
+    ordenar_metades(v, aux, 0, n, criterio, metricas);
+    free(aux);
+    metricas->tempo_ms = (double)(clock() - inicio) * 1000.0 / CLOCKS_PER_SEC;
+    return STATUS_OK;
 }
 
 /* Retorna 1 se v esta em ordem nao decrescente segundo o criterio. */

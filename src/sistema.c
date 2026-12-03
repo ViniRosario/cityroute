@@ -1,4 +1,6 @@
 #include <limits.h>
+#include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "sistema.h"
@@ -173,10 +175,50 @@ const Pedido *sistema_buscar_historico(const Sistema *sis, int cod_rastreio)
 
 Status sistema_carga_inicial(Sistema *sis, size_t qtd_pontos, size_t qtd_pedidos, unsigned int semente)
 {
-    (void)sis;
-    (void)qtd_pontos;
-    (void)qtd_pedidos;
-    (void)semente;
-    /* TODO (Etapa 2, Arthur): implementar. */
-    return STATUS_ERRO_PARAMETRO;
+    if (sis == NULL || sis->pontos != NULL || !heap_vazio(sis->fila)
+        || historico_tamanho(sis->historico) != 0 || qtd_pontos == 0
+        || qtd_pedidos == 0 || qtd_pontos > INT_MAX
+        || qtd_pedidos > (size_t)(INT_MAX - sis->proximo_cod)
+        || qtd_pedidos > ULONG_MAX - sis->proxima_ordem)
+        return STATUS_ERRO_PARAMETRO;
+    if (qtd_pontos > SIZE_MAX / sizeof(int)) return STATUS_ERRO_MEMORIA;
+
+    int *ids = malloc(qtd_pontos * sizeof *ids);
+    if (ids == NULL) return STATUS_ERRO_MEMORIA;
+    Sistema *novo = sistema_criar();
+    if (novo == NULL) { free(ids); return STATUS_ERRO_MEMORIA; }
+    novo->proximo_cod = sis->proximo_cod;
+    novo->proxima_ordem = sis->proxima_ordem;
+    srand(semente);
+    for (size_t i = 0; i < qtd_pontos; i++) ids[i] = (int)i + 1;
+    for (size_t i = qtd_pontos; i > 1; i--) {
+        size_t j = (size_t)((rand() / (RAND_MAX + 1.0)) * i);
+        int tmp = ids[i - 1];
+        ids[i - 1] = ids[j];
+        ids[j] = tmp;
+    }
+    Status st = STATUS_OK;
+    for (size_t i = 0; i < qtd_pontos && st == STATUS_OK; i++) {
+        char nome[TAM_NOME_LOCAL];
+        snprintf(nome, sizeof nome, "Ponto %d", ids[i]);
+        double lat = -90.0 + 180.0 * rand() / RAND_MAX;
+        double lon = -180.0 + 360.0 * rand() / RAND_MAX;
+        st = sistema_cadastrar_ponto(novo, ids[i], nome, lat, lon);
+    }
+    free(ids);
+    for (size_t i = 0; i < qtd_pedidos && st == STATUS_OK; i++) {
+        int destino = 1 + (int)((rand() / (RAND_MAX + 1.0)) * qtd_pontos);
+        int prioridade = 1 + rand() % 3;
+        float peso = (1 + rand() % 5000) / 100.0f;
+        float valor = (rand() % 30000) / 100.0f;
+        st = sistema_inserir_pedido(novo, prioridade, peso, destino, valor, NULL);
+    }
+    /* Publica a carga completa. Em caso de falha, descarta a carga parcial. */
+    if (st == STATUS_OK) {
+        Sistema anterior = *sis;
+        *sis = *novo;
+        *novo = anterior;
+    }
+    sistema_destruir(novo);
+    return st;
 }
