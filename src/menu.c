@@ -82,11 +82,35 @@ static void acao_cadastrar_ponto(Sistema *sis)
     char nome[TAM_NOME_LOCAL];
     double lat, lon;
 
-    if (!ler_int("Codigo do ponto: ", &id)
-        || !ler_linha("Nome do local (ate 63 bytes): ", nome, sizeof nome)
-        || !ler_double("Latitude (-90 a 90): ", &lat)
-        || !ler_double("Longitude (-180 a 180): ", &lon)) {
-        puts("Entrada invalida.");
+    /* Cada campo e conferido logo apos ser lido, para a mensagem dizer
+       qual campo esta errado e o usuario nao digitar o resto a toa.
+       sistema_cadastrar_ponto valida tudo de novo (ponto_validar), entao
+       estas checagens servem so para a mensagem: a regra continua la. */
+    if (!ler_int("Codigo do ponto: ", &id)) {
+        puts("Codigo invalido: digite um numero inteiro.");
+        return;
+    }
+    if (id <= 0) {
+        puts("Codigo invalido: deve ser maior que zero.");
+        return;
+    }
+    if (sistema_buscar_ponto(sis, id) != NULL) {
+        puts(status_mensagem(STATUS_ERRO_DUPLICADO));
+        return;
+    }
+    if (!ler_linha("Nome do local (ate 63 caracteres): ", nome, sizeof nome)
+        || nome[0] == '\0') {
+        puts("Nome invalido: deve ter de 1 a 63 caracteres.");
+        return;
+    }
+    if (!ler_double("Latitude (-90 a 90): ", &lat)
+        || !(lat >= -90.0 && lat <= 90.0)) {
+        puts("Latitude invalida: deve ser um numero entre -90 e 90.");
+        return;
+    }
+    if (!ler_double("Longitude (-180 a 180): ", &lon)
+        || !(lon >= -180.0 && lon <= 180.0)) {
+        puts("Longitude invalida: deve ser um numero entre -180 e 180.");
         return;
     }
     puts(status_mensagem(sistema_cadastrar_ponto(sis, id, nome, lat, lon)));
@@ -133,11 +157,28 @@ static void acao_inserir_pedido(Sistema *sis)
     float peso, valor;
     Status st;
 
+    /* Mesmo esquema do cadastro de ponto: confere cada campo logo apos a
+       leitura so para dar a mensagem certa. As regras de verdade continuam
+       em sistema_inserir_pedido (pedido_validar e a busca do destino). */
     if (!ler_int("Prioridade (1=Expressa, 2=VIP, 3=Convencional): ", &prio)
-        || !ler_float("Peso (kg): ", &peso)
-        || !ler_int("Codigo do ponto de destino: ", &destino)
-        || !ler_float("Valor (R$): ", &valor)) {
-        puts("Entrada invalida.");
+        || prio < PRIORIDADE_EXPRESSA || prio > PRIORIDADE_CONVENCIONAL) {
+        puts("Prioridade invalida: digite 1, 2 ou 3.");
+        return;
+    }
+    if (!ler_float("Peso (kg): ", &peso) || !(peso > 0)) {
+        puts("Peso invalido: deve ser um numero maior que zero.");
+        return;
+    }
+    if (!ler_int("Codigo do ponto de destino: ", &destino)) {
+        puts("Destino invalido: digite um numero inteiro.");
+        return;
+    }
+    if (sistema_buscar_ponto(sis, destino) == NULL) {
+        puts(status_mensagem(STATUS_ERRO_DESTINO_INEXISTENTE));
+        return;
+    }
+    if (!ler_float("Valor (R$): ", &valor) || !(valor >= 0)) {
+        puts("Valor invalido: deve ser um numero maior ou igual a zero.");
         return;
     }
     st = sistema_inserir_pedido(sis, prio, peso, destino, valor, &cod);
